@@ -1,6 +1,6 @@
 // The whole game state in one object, plus the score chain that pays for risk: matching
 // your prism colour chains up, and every 4 chained matches raise the multiplier, to x5.
-import { CHAIN, FIELD, LIVES, PLAYER, WAVE } from './config.js';
+import { BOMB, CHAIN, FIELD, LIVES, PLAYER, WAVE } from './config.js';
 
 export function createState(random) {
   return {
@@ -16,11 +16,19 @@ export function createState(random) {
     spawnTimer: 0.8,
     orbTimer: 1.6,
     quotaLeft: WAVE.baseQuota,
+    quotaTotal: WAVE.baseQuota,
     mines: [],
     orbs: [],
     bullets: [],
     particles: [],
     floaters: [],
+    powerups: [],
+    bombs: BOMB.start,
+    bombsUsed: 0,
+    spreadTimer: 0,
+    shield: false,
+    surgeTimer: 0,
+    bossSpawnTimer: 0,
     player: {
       x: FIELD.width / 2,
       y: 600,
@@ -35,14 +43,17 @@ export function createState(random) {
     over: false,
     kills: 0,
     collected: 0,
+    bossKills: 0,
+    powerupsCollected: 0,
     /** One-shot event names the loop drains each step, for sounds and announcements. */
     events: [],
   };
 }
 
-/** A scoring event: add points, grow the chain when it was a colour match. */
+/** A scoring event: add points, grow the chain when it was a colour match. A surge
+ * doubles every award while it lasts, so risk pays twice. */
 export function award(state, basePoints, match, x, y) {
-  const points = basePoints * state.multiplier;
+  const points = basePoints * state.multiplier * (state.surgeTimer > 0 ? 2 : 1);
   state.score += points;
   if (match) {
     state.chain += 1;
