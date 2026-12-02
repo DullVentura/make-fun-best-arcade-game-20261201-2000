@@ -7,7 +7,7 @@
 import { BEST_KEY, STEP } from './config.js';
 import { createRandom } from './random.js';
 import { createWorld, EVENT_HIT, EVENT_OVER } from './world.js';
-import { ACTION_CONFIRM, ACTION_MUTE, ACTION_PAUSE, ACTION_PRISM, createInput } from './input.js';
+import { ACTION_BOMB, ACTION_CONFIRM, ACTION_MUTE, ACTION_PAUSE, ACTION_PRISM, createInput } from './input.js';
 import { cyclePrism } from './player.js';
 import { createAudio } from './audio.js';
 import { createRenderer, SCREEN_OVER, SCREEN_PAUSED, SCREEN_PLAY, SCREEN_TITLE } from './render.js';
@@ -78,6 +78,11 @@ function runGame() {
       else if (event === 'wave-clear') audio.waveClear();
       else if (event === 'over') audio.gameOver();
       else if (event === 'prism') audio.prismSwitch();
+      else if (event === 'powerup') audio.powerup();
+      else if (event === 'bomb') audio.bomb();
+      else if (event === 'boss') audio.bossSpawn();
+      else if (event === 'boss-kill') audio.bossKill();
+      else if (event === 'shield-save') audio.shieldSave();
     }
     world.state.events.length = 0;
   }
@@ -87,7 +92,7 @@ function runGame() {
     world.reset();
     accumulator = 0;
     screen = SCREEN_PLAY;
-    announce('Playing. Three lives. Match your prism colour for triple points.');
+    announce('Playing. Three lives, one bomb. Match your prism colour for triple points.');
   }
 
   function endGame() {
@@ -106,6 +111,10 @@ function runGame() {
       announce(muted ? 'Muted.' : 'Sound on.');
     }
     if (actions & ACTION_PRISM && screen === SCREEN_PLAY) cyclePrism(world.state);
+    if (actions & ACTION_BOMB && screen === SCREEN_PLAY) {
+      if (world.detonateBomb()) announce('Bomb! The field is clear.');
+      else announce('No bombs left. Break the Leviathan for one.');
+    }
     if (actions & ACTION_CONFIRM && (screen === SCREEN_TITLE || screen === SCREEN_OVER)) startGame();
     else if (actions & ACTION_PAUSE && screen === SCREEN_PLAY) {
       screen = SCREEN_PAUSED;
