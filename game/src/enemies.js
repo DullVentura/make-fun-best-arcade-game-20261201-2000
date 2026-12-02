@@ -1,16 +1,18 @@
 // Void mines: the threat. Drifters sway down, darts streak straight and fast, splitters are
-// big and slow and break into two shards when shot. Every mine wears one prism colour.
-import { FIELD, MINE } from './config.js';
+// big and slow and break into two shards when shot, weavers zig-zag fast across the field,
+// and the Leviathan (boss.js) hovers at the top. Every mine wears one prism colour.
+import { BOSS, FIELD, MINE, WEAVER } from './config.js';
 
-const KINDS = ['drifter', 'dart', 'splitter'];
+const KINDS = ['drifter', 'dart', 'splitter', 'weaver'];
 
 export function spawnMine(state) {
   const random = state.random;
   const wave = state.wave;
   let kind = 'drifter';
   const roll = random();
-  if (wave >= 3 && roll < 0.14) kind = 'splitter';
-  else if (wave >= 2 && roll < 0.42) kind = 'dart';
+  if (wave >= 3 && roll < 0.12) kind = 'splitter';
+  else if (wave >= 2 && roll < 0.22) kind = 'weaver';
+  else if (wave >= 2 && roll < 0.52) kind = 'dart';
   const spec = MINE[kind];
   const speedScale = 1 + (wave - 1) * 0.07;
   state.mines.push({
@@ -21,7 +23,7 @@ export function spawnMine(state) {
     speed: spec.speed * speedScale * (0.9 + random() * 0.2),
     prism: Math.floor(random() * 3),
     phase: random() * Math.PI * 2,
-    sway: kind === 'drifter' ? 40 + random() * 50 : 0,
+    sway: kind === 'drifter' ? 40 + random() * 50 : kind === 'weaver' ? WEAVER.sway : 0,
     hp: kind === 'splitter' ? 2 : 1,
     spin: (random() - 0.5) * 1.6,
     angle: random() * Math.PI * 2,
@@ -45,7 +47,15 @@ export function updateEnemies(state, dt) {
   for (const mine of state.mines) {
     mine.y += mine.speed * dt;
     mine.angle += mine.spin * dt;
-    if (mine.kind === 'drifter' || mine.kind === 'splitter') {
+    if (mine.kind === 'leviathan') {
+      // The boss hovers: it never drifts off the bottom of the field.
+      if (mine.y > BOSS.hoverY) mine.y = BOSS.hoverY;
+      mine.phase += dt;
+      mine.x += Math.sin(mine.phase) * mine.sway * dt;
+    } else if (mine.kind === 'weaver') {
+      mine.phase += dt * WEAVER.zigzag;
+      mine.x += Math.sin(mine.phase) * WEAVER.sway * dt;
+    } else if (mine.kind === 'drifter' || mine.kind === 'splitter') {
       mine.phase += dt * 2;
       mine.x += Math.sin(mine.phase) * mine.sway * dt;
     }
