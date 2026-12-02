@@ -17,23 +17,51 @@ export const PRISMS = [
 export const PLAYER = {
   radius: 20,
   speed: 520,
-  fireInterval: 0.13,
-  bulletSpeed: 780,
+  fireInterval: 0.09,
+  bulletSpeed: 880,
   invulnerable: 2,
   minY: 470,
   maxY: 660,
 };
 
 export const MINE = {
-  drifter: { radius: 20, speed: 95, points: 30 },
-  dart: { radius: 13, speed: 265, points: 40 },
+  drifter: { radius: 20, speed: 82, points: 30 },
+  dart: { radius: 13, speed: 250, points: 40 },
   splitter: { radius: 30, speed: 62, points: 50 },
+  weaver: { radius: 15, speed: 185, points: 40 },
+  leviathan: { radius: 64, speed: 34, points: 500 },
 };
 
 export const ORB = { radius: 13, speed: 70, matchPoints: 50, plainPoints: 10 };
 
+/** A weaver is a fast zig-zag mine that crosses the field sideways. */
+export const WEAVER = { sway: 55, zigzag: 2 };
+
+/** The Prism Leviathan: a huge mine that bosses every fifth wave. Break it for a
+ * big bonus, two power-ups and a spare bomb. */
+export const BOSS = { radius: 64, speed: 34, hp: 12, points: 500, everyWave: 5, hoverY: 260, dartEvery: 2.2 };
+
+/** Power-ups dropped by kills (and always two from a boss): spread shot, a shield
+ * that eats one hit, and a surge that slows the field and doubles points. */
+export const POWERUP = {
+  radius: 14,
+  speed: 62,
+  dropChance: 0.08,
+  spreadSeconds: 12,
+  surgeSeconds: 8,
+  kinds: {
+    spread: { color: '#ffd94d', label: 'SPREAD' },
+    shield: { color: '#4dff88', label: 'SHIELD' },
+    surge: { color: '#b78cff', label: 'SURGE' },
+  },
+};
+
+/** The bomb (B): clears every mine on the field for half points, and bites the
+ * Leviathan for 6 of its hit points instead of killing it. */
+export const BOMB = { start: 1, max: 3, bossDamage: 6 };
+
 /** A wave is a quota of mines; clear the quota and the next wave starts, faster. */
-export const WAVE = { baseQuota: 10, quotaPerWave: 4, spawnInterval: 1.05, spawnSpeedUp: 0.94, minInterval: 0.42 };
+export const WAVE = { baseQuota: 10, quotaPerWave: 4, spawnInterval: 0.85, spawnSpeedUp: 0.94, minInterval: 0.42 };
 
 /** Chain: every 4 chained matches raise the multiplier by 1, up to x5. */
 export const CHAIN = { perMultiplier: 4, maxMultiplier: 5, decaySeconds: 2.5 };
