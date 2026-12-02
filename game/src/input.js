@@ -6,6 +6,7 @@ export const ACTION_CONFIRM = 1;
 export const ACTION_PAUSE = 2;
 export const ACTION_PRISM = 4;
 export const ACTION_MUTE = 8;
+export const ACTION_BOMB = 16;
 
 const LEFT = new Set(['ArrowLeft', 'KeyA']);
 const RIGHT = new Set(['ArrowRight', 'KeyD']);
@@ -15,6 +16,7 @@ const CONFIRM = new Set(['Space', 'Enter']);
 const PAUSE = new Set(['KeyP', 'Escape']);
 const PRISM_KEYS = new Set(['KeyQ', 'KeyC']);
 const MUTE_KEYS = new Set(['KeyM']);
+const BOMB_KEYS = new Set(['KeyB']);
 const FIRE_KEYS = new Set(['Space']);
 const PRISM_DIGITS = { Digit1: 0, Digit2: 1, Digit3: 2 };
 
@@ -44,6 +46,8 @@ export function createInput(target) {
       if (!event.repeat) actions |= ACTION_PRISM;
     } else if (MUTE_KEYS.has(event.code)) {
       if (!event.repeat) actions |= ACTION_MUTE;
+    } else if (BOMB_KEYS.has(event.code)) {
+      if (!event.repeat) actions |= ACTION_BOMB;
     } else if (event.code in PRISM_DIGITS) {
       if (!event.repeat) prismPick = PRISM_DIGITS[event.code];
     } else return;
